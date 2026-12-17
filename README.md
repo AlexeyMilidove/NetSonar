@@ -268,3 +268,24 @@ On Linux the desktop-file location is derived from `$XDG_CONFIG_HOME` with no va
 ## Commits
 
 - security: validate XDG_CONFIG_HOME and executable path before writing autostart entry
+
+## What Changed
+
+Added `IsValidImportedService` post-deserialization validation that enforces required fields (non-empty IpAddressOrUrl) and range-bounded numeric fields (BufferSize, TTL, PingEverySeconds, TimeoutSeconds).
+
+## Why
+
+`ImportFromJson` blindly trusts deserialized objects from any `.json` file. A crafted JSON file could set BufferSize above `MaxBufferSize`, PingEverySeconds to a negative value, or leave required fields null — all causing runtime exceptions or undefined behaviour.
+
+## How to Verify
+
+- Prepare a JSON file with out-of-range values
+- Confirm it is rejected by validation before being added
+
+## Files Changed
+
+- `src/NetSonar/ViewModels/Dialogs/AddPingServicesDialogModel.cs`
+
+## Commits
+
+- security: validate imported JSON service data before accepting
