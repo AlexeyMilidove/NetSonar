@@ -225,3 +225,25 @@ Use one of the following methods:
 
 [![GitHub contributors](https://img.shields.io/github/contributors/sn4k3/NetSonar?style=for-the-badge)](https://github.com/sn4k3/NetSonar/graphs/contributors)  
 [![Contributors](https://contrib.rocks/image?repo=sn4k3/NetSonar)](https://github.com/sn4k3/NetSonar/graphs/contributors)
+
+
+## What Changed
+
+Replaced the naive `.Replace('"', '\'')` quoting in the Linux `pkexec bash -c` wrapper with a proper `EscapeBashDoubleQuote` helper that escapes backslashes, dollar signs, backticks, double quotes, and control characters.
+
+## Why
+
+The current quoting on Linux builds `pkexec bash -c "..."` by replacing every `"` with `'`. A command containing a single quote (e.g. `echo 'foo'`) would break out of the quoted block and allow shell injection.
+
+## How to Verify
+
+- Review the new `EscapeBashDoubleQuote` helper
+- Verify it handles quotes, dollar signs, backticks, semicolons correctly
+
+## Files Changed
+
+- `src/NetSonar/Extensions/ProcessXExtensions.cs`
+
+## Commits
+
+- security: escape shell metacharacters in elevated command wrappers
