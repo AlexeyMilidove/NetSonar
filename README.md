@@ -247,3 +247,24 @@ The current quoting on Linux builds `pkexec bash -c "..."` by replacing every `"
 ## Commits
 
 - security: escape shell metacharacters in elevated command wrappers
+
+## What Changed
+
+Added `IsSafeConfigPath` and `IsSafeExecutablePath` validators. `IsSafeConfigPath` rejects `XDG_CONFIG_HOME` values that escape the user's home directory. `IsSafeExecutablePath` rejects paths containing embedded quotes or newlines.
+
+## Why
+
+On Linux the desktop-file location is derived from `$XDG_CONFIG_HOME` with no validation. A malicious environment variable pointing outside the home directory would let the autostart feature write into arbitrary system locations.
+
+## How to Verify
+
+- Set XDG_CONFIG_HOME to a malicious path containing `..`
+- Confirm Autostart.SetEnabled(true) refuses instead of writing outside ~/.config
+
+## Files Changed
+
+- `src/NetSonar/SystemOS/Autostart.cs`
+
+## Commits
+
+- security: validate XDG_CONFIG_HOME and executable path before writing autostart entry
